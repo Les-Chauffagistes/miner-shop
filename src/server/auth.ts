@@ -84,12 +84,16 @@ export async function findOrCreateUser(authUserId: string, pseudo?: string | nul
   const wanted = storablePseudo(pseudo);
   const existing = await db.user.findUnique({ where, select: { id: true, pseudo: true } });
   if (existing) {
-    if (wanted !== null && existing.pseudo !== wanted) await db.user.update({ where, data: { pseudo: wanted } });
+    if (wanted !== null && existing.pseudo !== wanted) await db.user.updateMany({ where, data: { pseudo: wanted } });
     return { id: existing.id };
   }
+  // Compte supprimé : aucun profil recréé tant que son jeton d'accès reste valide
+  if (await db.accountDeletion.findUnique({ where })) throw accountDeleted();
   await db.user.createMany({ data: [{ ...where, pseudo: wanted }], skipDuplicates: true });
   return db.user.findUniqueOrThrow({ where, select: { id: true } });
 }
+
+const accountDeleted = () => new ApiError(401, "account_deleted", "Ce compte a été supprimé.");
 
 /** Utilisateur de la requête courante, ou `null` s'il n'est pas authentifié. */
 export async function getCurrentUser(): Promise<CurrentUser | null> {
@@ -99,7 +103,13 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
   const config = getConfig();
   const claims = await verifyAccessToken(token, config.jwtSecret);
   if (!claims) return null;
-  const user = await findOrCreateUser(claims.authUserId, claims.pseudo);
+  let user;
+  try {
+    user = await findOrCreateUser(claims.authUserId, claims.pseudo);
+  } catch (error) {
+    if (error instanceof ApiError && error.code === "account_deleted") return null;
+    throw error;
+  }
   return {
     id: user.id,
     authUserId: claims.authUserId,

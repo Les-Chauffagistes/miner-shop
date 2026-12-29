@@ -1046,6 +1046,12 @@ Change l'e-mail (espaces de bord retirés). **Il ne s'efface pas** : `""`, `null
 
 ---
 
+## Suppression de compte (auth-service)
+
+Aucune route : la boutique lit les suppressions publiées par auth-service (`AUTH_SERVICE_URL`, `DELETION_TOKEN` ; `src/server/account-deletion.ts`). Refusée tant qu'un paiement est en attente, qu'une commande payée n'est pas livrée, qu'un remboursement reste à envoyer ou qu'un versement reste à traiter. Sinon le profil est anonymisé et les factures conservées. Ensuite, un jeton encore valide de ce compte vaut « non connecté » (`401`), et `authUserId` est une chaîne négative dans les réponses du backoffice.
+
+---
+
 ## Factures : précommande et commande (jalon 4)
 
 Utilisateur connecté. **Une facture** = un utilisateur, un lot, **une ligne par machine** (configuration complète), payée **en totalité** en Bitcoin sur une adresse qui lui est propre (jamais réutilisée). Précommande, ou commande simple si le lot était en Tuning ou Packaging à la création (`kind`). Une facture n'est **jamais supprimée** : elle est annulée, expire ou est remboursée. Chacun ne voit que ses factures : celle d'un autre répond `404 order_not_found`, comme une facture inconnue.

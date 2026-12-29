@@ -155,6 +155,7 @@ const STOCK_MOVEMENT_INVALID: Mapped = {
  * Les autres violations retombent sur un mapping générique par SQLSTATE.
  */
 const CONSTRAINTS: Record<string, Mapped> = {
+  Account_deleted: { status: 401, code: "account_deleted", message: "Ce compte a été supprimé." },
   Batch_stock: { status: 409, code: "out_of_stock", message: "Le stock du lot est épuisé." },
   BatchOptionValue_max_qty_stock: {
     status: 409,

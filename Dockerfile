@@ -3,9 +3,8 @@
 # Image agnostique de l'environnement : aucune variable d'exécution n'est nécessaire au build
 # (pas de --build-arg), aucune n'est figée dans l'image. Voir docs/deploy.md.
 #
-# Aucun paquet privé (@chauffagistes/*) ni registre privé : le secret BuildKit `npmrc` que fournit
-# la CI n'est pas utilisé. S'il le devenait, ajouter `--mount=type=secret,id=npmrc,target=/root/.npmrc`
-# sur le `npm ci` du stage `deps`.
+# Paquet privé @chauffagistes/cmn : le secret BuildKit `npmrc` que fournit la CI donne accès au registre
+# (monté seulement pendant `npm ci`, jamais copié dans une couche).
 
 # Node 24 : LTS active ; Next.js 16 exige Node >= 20.9.
 FROM node:24-bookworm-slim AS base
@@ -14,7 +13,8 @@ WORKDIR /app
 # --- Dépendances (dev comprises) pour construire ---
 FROM base AS deps
 COPY package.json package-lock.json ./
-RUN npm ci --no-audit --no-fund --ignore-scripts
+RUN --mount=type=secret,id=npmrc,target=/root/.npmrc \
+    npm ci --no-audit --no-fund --ignore-scripts
 
 # --- Build : client Prisma, application (sortie standalone), validateur de configuration ---
 FROM base AS build

@@ -760,6 +760,8 @@ model User {
   /// sert à retrouver un client dans la vente manuelle. User_pseudo_check. Donnée personnelle : jamais loggée
   pseudo                  String?
   created_at              DateTime @default(now()) @db.Timestamptz(6)
+  /// Compte supprimé (src/server/account-deletion.ts) : profil anonymisé, auth_user_id négatif sans rapport avec l'ancien
+  deleted_at              DateTime? @db.Timestamptz(6)
 
   addresses            Address[]
   wishlists            Wishlist[]
@@ -767,6 +769,12 @@ model User {
   order_releases       OrderBlockRelease[]
   /// Machines degraded acceptées par ce client (OrderLineAssignment)
   degraded_acceptances OrderLineAssignment[]
+}
+
+/// Identifiants auth-service des comptes supprimés, sans lien vers User : empêche de recréer un profil.
+model AccountDeletion {
+  auth_user_id BigInt   @id
+  deleted_at   DateTime @default(now()) @db.Timestamptz(6)
 }
 
 /// Carnet d'adresses (facturation / livraison). Donnée personnelle : jamais loggée.
