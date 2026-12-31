@@ -29,9 +29,9 @@ export const CHANNEL_LABELS: Record<string, string> = {
   manual: "Vente manuelle · hors chaîne",
 };
 
-/** « client n° 42 » (identifiant du compte auth-service). */
+/** « client n° 42 » (identifiant du compte auth-service ; négatif une fois le compte supprimé). */
 export function customerName(authUserId: string): string {
-  return `client n° ${authUserId}`;
+  return authUserId.startsWith("-") ? "client supprimé" : `client n° ${authUserId}`;
 }
 
 /** Même libellé, en début de phrase. */

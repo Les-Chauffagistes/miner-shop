@@ -4,7 +4,7 @@ L'image est **la même pour tous les environnements** : aucune variable, aucun s
 
 ## Image
 
-`Dockerfile` multi-stage : `deps` (npm ci), `build` (client Prisma, `next build` en sortie `standalone`, validateur de configuration), `migrate-cli` (CLI Prisma de la version du lockfile), `runner` (dernier stage, **celui qu'on déploie** : `build-target` vide). Node 24 (LTS), utilisateur `node` non root, port 3000. Le secret BuildKit `npmrc` fourni par la CI n'est pas utilisé (aucun paquet privé) ; `pipindex` non plus.
+`Dockerfile` multi-stage : `deps` (npm ci), `build` (client Prisma, `next build` en sortie `standalone`, validateur de configuration), `migrate-cli` (CLI Prisma de la version du lockfile), `runner` (dernier stage, **celui qu'on déploie** : `build-target` vide). Node 24 (LTS), utilisateur `node` non root, port 3000. Le secret BuildKit `npmrc` fourni par la CI donne accès au registre privé (`@chauffagistes/cmn`) pendant `npm ci` ; `pipindex` n'est pas utilisé.
 
 `NODE_ENV=production` n'est pas une variable de déploiement mais le mode d'exécution : `docker/entrypoint.sh` l'impose au démarrage (jamais dans l'image, jamais lu de l'extérieur). Ne pas copier `NODE_ENV: staging` des gabarits.
 
@@ -33,9 +33,11 @@ Pas de seed en déploiement. Plusieurs réplicas ne se marchent pas dessus (verr
 | `PAYMENT_SERVICE_TOKEN` | facultative, **secret** | valeur de l'`API_TOKEN` de bitcoin-service (en-tête `X-Api-Key`) |
 | `PAYMENT_BTC_PRICE_EUR_CENTS` | facultative | taux du paiement simulé (défaut 9000000) ; sans effet avec bitcoin-service |
 | `PAYMENT_REFUND_NETWORK_FEE_SATS` | facultative | frais réseau d'un remboursement (défaut 2000) ; avec bitcoin-service, repli si `/v1/fee-estimate` est indisponible |
+| `AUTH_SERVICE_URL` | facultative | URL interne d'auth-service back : suppressions de compte (avec `DELETION_TOKEN`, sinon désactivé) |
+| `DELETION_TOKEN` | facultative, **secret** | secret Swarm monté en `/run/secrets/deletion_token` (lu d'office par l'entrypoint) ; jamais exposé au navigateur |
 | `PORT` | facultative | défaut 3000 |
 
-**Secrets Swarm** : pour `DATABASE_URL`, `JWT_SECRET`, `PAYMENT_WEBHOOK_SECRET` et `PAYMENT_SERVICE_TOKEN`, définir `<VAR>_FILE=/run/secrets/<cible>` au lieu de `<VAR>` (les deux ensemble : échec). Le fichier est lu une fois au démarrage, fin de ligne retirée. Le code applicatif et `prisma.config.ts` ne lisent que `process.env` : la résolution se fait uniquement dans l'entrypoint.
+**Secrets Swarm** : pour `DATABASE_URL`, `JWT_SECRET`, `PAYMENT_WEBHOOK_SECRET`, `PAYMENT_SERVICE_TOKEN` et `DELETION_TOKEN`, définir `<VAR>_FILE=/run/secrets/<cible>` au lieu de `<VAR>` (les deux ensemble : échec). Le fichier est lu une fois au démarrage, fin de ligne retirée. Le code applicatif et `prisma.config.ts` ne lisent que `process.env` : la résolution se fait uniquement dans l'entrypoint.
 
 ## Healthcheck
 
