@@ -1,8 +1,8 @@
-import type { OptionKind, Prisma } from "../../prisma/generated/client";
+import type { OptionKind } from "../../prisma/generated/client";
 import { batchNotFound } from "./batches";
-import { getDb } from "./db";
 import { ApiError } from "./errors";
 import { bigintToJson } from "./http";
+import type { Tx, Db } from "./types";
 
 /**
  * Configuration d'une machine (wishlist ou ligne de commande) : instantané complet du choix.
@@ -13,15 +13,13 @@ import { bigintToJson } from "./http";
  * Utilisé par la wishlist (jalon 3) et la commande (jalon 4), dans leur transaction.
  */
 
-type Tx = Prisma.TransactionClient;
-type Db = Tx | ReturnType<typeof getDb>;
 
 /** Un menu visible du lot : sa valeur par défaut et les valeurs proposées, au prix effectif. */
 export type MenuOffer = { optionId: string; defaultValueId: string | null; prices: ReadonlyMap<string, bigint> };
 
 export type Choice = { optionId: string; optionValueId: string };
 
-export type ItemToWrite = { optionId: string; optionValueId: string; unitPrice: bigint };
+type ItemToWrite = { optionId: string; optionValueId: string; unitPrice: bigint };
 
 const NOT_OFFERED_MESSAGE = "Une des options choisies n'est plus proposée sur ce lot.";
 
@@ -149,7 +147,7 @@ export function publicOptionsDto(menus: readonly OfferedMenu[]) {
 }
 
 /** Offre d'un lot au format du domaine pur (buildConfigurationItems). */
-export function toMenuOffers(menus: readonly OfferedMenu[]): MenuOffer[] {
+function toMenuOffers(menus: readonly OfferedMenu[]): MenuOffer[] {
   return menus.map((m) => ({
     optionId: m.id,
     defaultValueId: m.values.find((v) => v.isDefault)?.id ?? null,
@@ -188,7 +186,7 @@ async function namedNotOffered(tx: Tx, error: NotOfferedError): Promise<ApiError
 }
 
 /** Instantané d'une configuration : prix de revente du lot et items au prix effectif. */
-export type ConfigurationSnapshot = { modelId: string; basePrice: bigint; items: ItemToWrite[]; amount: bigint };
+type ConfigurationSnapshot = { modelId: string; basePrice: bigint; items: ItemToWrite[]; amount: bigint };
 
 /**
  * Instantané complet pour le lot, dans la transaction `tx`. Verrou partagé du lot (FOR KEY SHARE) :

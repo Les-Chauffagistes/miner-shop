@@ -8,15 +8,16 @@ const users = vi.hoisted(() => ({
   findUnique: vi.fn(),
   createMany: vi.fn(),
   findUniqueOrThrow: vi.fn(),
-  update: vi.fn(),
+  updateMany: vi.fn(),
 }));
+const deletions = vi.hoisted(() => ({ findUnique: vi.fn() }));
 
 vi.mock("next/headers", () => ({
   cookies: async () => ({
     get: (name: string) => (cookieJar.has(name) ? { name, value: cookieJar.get(name) } : undefined),
   }),
 }));
-vi.mock("@/server/db", () => ({ getDb: () => ({ user: users }) }));
+vi.mock("@/server/db", () => ({ getDb: () => ({ user: users, accountDeletion: deletions }) }));
 vi.mock("@/server/config", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/server/config")>()),
   getConfig: () => ({ jwtSecret: secret, backofficeUserIds: new Set(["7"]) }),
@@ -98,10 +99,10 @@ describe("gardes", () => {
   it("n'écrit pas le pseudo à chaque requête : seulement s'il a changé", async () => {
     cookieJar.set("access_token", await token({ sub: "42" }));
     await requireUser();
-    expect(users.update).not.toHaveBeenCalled();
+    expect(users.updateMany).not.toHaveBeenCalled();
     cookieJar.set("access_token", await token({ sub: "42", pseudo: "nakamoto" }));
     await requireUser();
-    expect(users.update).toHaveBeenCalledExactlyOnceWith({ where: { auth_user_id: 42n }, data: { pseudo: "nakamoto" } });
+    expect(users.updateMany).toHaveBeenCalledExactlyOnceWith({ where: { auth_user_id: 42n }, data: { pseudo: "nakamoto" } });
   });
 
   it("requireBackoffice lève 403 hors whitelist", async () => {
@@ -123,6 +124,14 @@ describe("gardes", () => {
   it("la whitelist compare l'identifiant exact (pas de préfixe)", async () => {
     cookieJar.set("access_token", await token({ sub: "77" }));
     await expect(requireBackoffice()).rejects.toMatchObject({ status: 403 });
+  });
+
+  it("compte supprimé : non connecté, aucun profil recréé", async () => {
+    users.findUnique.mockResolvedValue(null);
+    deletions.findUnique.mockResolvedValueOnce({ auth_user_id: 42n });
+    cookieJar.set("access_token", await token({ sub: "42" }));
+    expect(await getCurrentUser()).toBeNull();
+    expect(users.createMany).not.toHaveBeenCalled();
   });
 
   it("crée la ligne User si elle n'existe pas encore", async () => {

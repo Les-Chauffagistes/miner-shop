@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/server/auth";
 import { getProfile } from "@/server/profile";
 import { ProfileEmailForm } from "@/components/shop/ProfileEmailForm";
-import { loginUrl, pagePath } from "../../_lib/login";
+import { loginUrl, pagePath } from "../../_lib/login-url";
 
 export const metadata: Metadata = { title: "Mon profil" };
 
@@ -24,7 +24,7 @@ export default async function ProfilePage({ searchParams }: PageProps<"/profil">
         </p>
       </div>
       <section className="bo-card shop-narrow" aria-labelledby="email">
-        <h2 id="email" style={{ marginBottom: 12 }}>
+        <h2 id="email" className="mb-12">
           E-mail de contact
         </h2>
         {profile.email === null && (

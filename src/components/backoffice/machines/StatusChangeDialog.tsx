@@ -3,7 +3,7 @@
 import { useId, useState } from "react";
 import type { MachineLogisticalStatus } from "../../../../prisma/generated/enums";
 import { machines as machinesLabel } from "@/lib/plural";
-import { api } from "../api";
+import { api } from "@/lib/api-client";
 import { ConfirmDialog } from "../ConfirmDialog";
 import { ErrorAlert, Field } from "../ui";
 import type { MachineAction } from "./useMachineAction";
@@ -33,7 +33,7 @@ type Tracking = { carrier: string; trackingNumber: string; trackingUrl: string }
 const EMPTY_TRACKING: Tracking = { carrier: "", trackingNumber: "", trackingUrl: "" };
 
 /** Clé de regroupement par facture (le suivi est unique par facture) ; machines sans facture : groupe vide. */
-export const invoiceKey = (m: Machine) => m.line?.orderId ?? "";
+const invoiceKey = (m: Machine) => m.line?.orderId ?? "";
 
 /** Machines regroupées par facture, dans l'ordre de première apparition. */
 export function groupByInvoice(machines: Machine[]): { key: string; machines: Machine[] }[] {

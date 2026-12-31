@@ -9,14 +9,14 @@ import { hashesToTerahashInput, terahashToHashes } from "@/lib/decimal";
 /** Bornes de l'API (docs/api.md, « Bornes de saisie ») : 1 à 20 hashboards, 10 000 TH/s au plus. */
 const MAX_HASHBOARDS = 20;
 const MAX_HASHES = 10n ** 16n;
-import { api, toFailure, type ApiFailure } from "../api";
+import { api, toFailure, type ApiFailure } from "@/lib/api-client";
 import { ConfirmDialog } from "../ConfirmDialog";
 import { ErrorAlert, Field, Notice, splitFieldFailure } from "../ui";
 
 type Model = Awaited<ReturnType<typeof getModel>>;
 
 /** Lots qui utilisent le modèle (ce qui bloque sa suppression). */
-export type ModelUsage = { batches: { id: string; name: string }[]; total: number };
+type ModelUsage = { batches: { id: string; name: string }[]; total: number };
 
 /** Création ou modification des caractéristiques d'un modèle. */
 export function ModelForm({ model, returnTo, usage }: Readonly<{ model?: Model; returnTo?: "lot"; usage?: ModelUsage }>) {

@@ -83,6 +83,18 @@ const envSchema = z
       .trim()
       .optional()
       .transform((v) => v || undefined),
+    // Suppressions de compte publiées par auth-service : les deux ensemble, sinon désactivé.
+    AUTH_SERVICE_URL: z
+      .string()
+      .trim()
+      .optional()
+      .transform((v) => v || undefined)
+      .pipe(z.url({ protocol: /^https?$/, error: "AUTH_SERVICE_URL doit être une URL http(s)" }).optional()),
+    DELETION_TOKEN: z
+      .string()
+      .trim()
+      .optional()
+      .transform((v) => v || undefined),
   })
   .superRefine((env, ctx) => {
     if ((env.PAYMENT_SERVICE_URL === undefined) !== (env.PAYMENT_SERVICE_TOKEN === undefined)) {
@@ -124,7 +136,7 @@ const envSchema = z
     });
   });
 
-export type Config = {
+type Config = {
   databaseUrl: string;
   jwtSecret: Uint8Array;
   backofficeUserIds: ReadonlySet<string>;
@@ -143,6 +155,8 @@ export type Config = {
     /** Service de paiement réel (bitcoin-service) ; null = service simulé */
     service: { url: string; token: string } | null;
   };
+  /** Suppressions de compte (./deletion-consumer.ts) ; null = désactivé */
+  deletion: { url: string; token: string } | null;
 };
 
 function splitIds(raw: string): string[] {
@@ -176,6 +190,10 @@ export function parseConfig(env: Record<string, string | undefined>): Config {
           ? { url: parsed.PAYMENT_SERVICE_URL.replace(/\/$/, ""), token: parsed.PAYMENT_SERVICE_TOKEN }
           : null,
     },
+    deletion:
+      parsed.AUTH_SERVICE_URL && parsed.DELETION_TOKEN
+        ? { url: parsed.AUTH_SERVICE_URL, token: parsed.DELETION_TOKEN }
+        : null,
   };
 }
 

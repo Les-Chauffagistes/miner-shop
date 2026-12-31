@@ -7,8 +7,8 @@ import { useMemo, useState } from "react";
 import type { listRefundsToSend } from "@/server/backoffice-orders";
 import { formatCents } from "@/lib/decimal";
 import { formatShortDateTime } from "@/lib/dates";
-import { feePayerLabel, formatBtc, formatSats } from "@/components/money";
-import { api, toFailure, type ApiFailure } from "../api";
+import { feePayerLabel, formatBtc, formatSats } from "@/lib/money";
+import { api, toFailure, type ApiFailure } from "@/lib/api-client";
 import { ConfirmDialog } from "../ConfirmDialog";
 import { DataGrid } from "../DataGrid";
 import { ErrorAlert, Field, issueAt, Notice } from "../ui";
@@ -88,7 +88,7 @@ export function RefundsToSend({ items }: Readonly<{ items: ToSend[] }>) {
         cellRenderer: (p: ICellRendererParams<ToSend>) => (
           <span style={{ display: "grid", lineHeight: 1.3 }}>
             <strong className="bo-num">{amountText(p.data!)}</strong>
-            <span className="bo-muted bo-num" style={{ fontSize: 12.5 }}>
+            <span className="bo-muted bo-num fs-125">
               {p.data!.method === "offchain" ? "à rendre au client" : formatBtc(p.data!.amountSats)}
             </span>
           </span>
@@ -118,7 +118,7 @@ export function RefundsToSend({ items }: Readonly<{ items: ToSend[] }>) {
           <span style={{ display: "grid" }}>
             <span>{p.data!.causeLabel}</span>
             {p.data!.method === "bitcoin" && (
-              <span className="bo-muted" style={{ fontSize: 12.5 }}>
+              <span className="bo-muted fs-125">
                 Frais {formatSats(p.data!.networkFeeSats)}, {feePayerLabel(p.data!.networkFeePayer)}
               </span>
             )}
@@ -134,7 +134,7 @@ export function RefundsToSend({ items }: Readonly<{ items: ToSend[] }>) {
         cellRenderer: (p: ICellRendererParams<ToSend>) => (
           <span style={{ display: "grid", lineHeight: 1.3 }}>
             <Link href={`/backoffice/factures/${p.data!.orderId}`}>{p.data!.batch.name}</Link>
-            <span className="bo-muted" style={{ fontSize: 12.5 }}>
+            <span className="bo-muted fs-125">
               {customerTitle(p.data!.user.authUserId)}
             </span>
             <ContactEmails contactEmail={p.data!.contactEmail} profileEmail={p.data!.profileEmail} compact />

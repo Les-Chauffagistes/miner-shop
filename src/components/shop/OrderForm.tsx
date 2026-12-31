@@ -3,18 +3,18 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type SubmitEvent } from "react";
-import { api, detailOf, toFailure, type ApiFailure } from "@/components/backoffice/api";
+import { api, detailOf, toFailure, type ApiFailure } from "@/lib/api-client";
 import { ErrorAlert, Field, issueAt } from "@/components/backoffice/ui";
 import { formatCents } from "@/lib/decimal";
 import { buildLoginUrl, type LoginTarget } from "@/lib/login";
 import { machines } from "@/lib/plural";
 import type { PostalAddress } from "./AddressBlock";
 import { addressPayload, AddressFields, EMPTY_ADDRESS, type AddressChoice } from "./AddressFields";
-import { sumCents } from "./format";
+import { sumCents } from "@/lib/money";
 import { chosenValues, OptionMenus, type OfferedMenu } from "./OptionMenus";
 
 /** Machine souhaitée pendant le sondage, reprise telle quelle (configuration figée). */
-export type WishlistLine = {
+type WishlistLine = {
   id: string;
   items: { optionId: string; optionTitle: string; optionValueId: string; label: string; isDefault: boolean; unitPrice: string }[];
 };
@@ -318,10 +318,10 @@ export function OrderForm({
           <div ref={alertRef} tabIndex={-1} className="shop-alert-focus">
             <ErrorAlert failure={failure}>
               {failure.code === "option_not_offered" && (
-                <p style={{ marginTop: 6 }}>Les options proposées ont été mises à jour : vérifiez vos machines.</p>
+                <p className="mt-6">Les options proposées ont été mises à jour : vérifiez vos machines.</p>
               )}
               {failure.code === "order_already_pending" && pendingOrderId && (
-                <div className="bo-actions" style={{ marginTop: 8 }}>
+                <div className="bo-actions mt-8">
                   <Link className="bo-btn bo-btn-secondary bo-btn-sm" href={`/mes-commandes/${pendingOrderId}`}>
                     Voir ma facture en attente
                   </Link>

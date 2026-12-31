@@ -1,12 +1,12 @@
 "use client";
 
 import { useId } from "react";
-import type { ApiFailure } from "@/components/backoffice/api";
+import type { ApiFailure } from "@/lib/api-client";
 import { Field, issueAt } from "@/components/backoffice/ui";
 import { addressOneLine, type PostalAddress } from "./AddressBlock";
 
 /** Saisie d'une adresse : champs de l'API (`docs/api.md`, `POST /api/orders`). */
-export type AddressDraft = {
+type AddressDraft = {
   fullName: string;
   company: string;
   line1: string;

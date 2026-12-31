@@ -6,8 +6,8 @@ import { useEffect, useId, useRef, useState, type SubmitEvent } from "react";
 import type { getAdminOrder } from "@/server/backoffice-orders";
 import { formatCents } from "@/lib/decimal";
 import { formatDateTime } from "@/lib/dates";
-import { feePayerLabel, formatSats } from "@/components/money";
-import { api, detailOf, toFailure, type ApiFailure } from "../api";
+import { feePayerLabel, formatSats } from "@/lib/money";
+import { api, detailOf, toFailure, type ApiFailure } from "@/lib/api-client";
 import { ConfirmDialog } from "../ConfirmDialog";
 import { ErrorAlert, Field, issueAt } from "../ui";
 
@@ -15,7 +15,7 @@ export type AdminOrder = Awaited<ReturnType<typeof getAdminOrder>>;
 type CauseOption = { cause: string; label: string; networkFeePayer: "shop" | "user" };
 
 /** Confirmation affichée par la page après une décision (`?fait=…`). */
-export type AdminDone = "acceptee" | "remboursee" | "annulees" | "adresse" | "classee" | "rabais" | "rendu" | "annulee";
+type AdminDone = "acceptee" | "remboursee" | "annulees" | "adresse" | "classee" | "rabais" | "rendu" | "annulee";
 
 export function useDone(orderId: string) {
   const router = useRouter();
@@ -186,7 +186,7 @@ export function AcceptOrder({ orderId }: Readonly<{ orderId: string }>) {
         </button>
       </div>
       <FocusedError failure={failure}>
-        {until && <p style={{ marginTop: 6 }}>Réservation en cours jusqu&apos;au {formatDateTime(until)}.</p>}
+        {until && <p className="mt-6">Réservation en cours jusqu&apos;au {formatDateTime(until)}.</p>}
       </FocusedError>
     </div>
   );
@@ -334,7 +334,7 @@ export function DismissExcess({
         </Field>
         <FocusedError failure={failure}>
           {failure?.code === "excess_above_network_fee" && failedUnsettled && failedFee && (
-            <p style={{ marginTop: 6 }}>
+            <p className="mt-6">
               Non affecté : {formatSats(failedUnsettled)} ; frais estimés : {formatSats(failedFee)}. Remboursez plutôt.
             </p>
           )}

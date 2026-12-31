@@ -1,12 +1,13 @@
 import { z } from "zod";
 import { type PartMovementKind, type PartOrderStatus, Prisma } from "../../prisma/generated/client";
-import type { Actor } from "./batches";
+import type { Actor } from "./types";
 import { authUserIdToDb } from "./auth";
 import { batchNotFound } from "./batches";
 import { partNotFound } from "./catalog";
 import { getDb } from "./db";
 import { ApiError } from "./errors";
 import { intBetween, label, optionalText } from "./http";
+import type { Db } from "./types";
 
 /**
  * Stock des produits d'options (Part) : stock commun à tous les lots, journal append-only
@@ -16,8 +17,6 @@ import { intBetween, label, optionalText } from "./http";
  * Toutes les règles sont garanties en base ; ce module les devance pour des messages clairs.
  */
 
-type Tx = Prisma.TransactionClient;
-type Db = Tx | ReturnType<typeof getDb>;
 
 export const partOrderNotFound = () => new ApiError(404, "part_order_not_found", "Commande de produit introuvable.");
 
@@ -25,7 +24,7 @@ const MAX_KITS = 100_000;
 
 // ─── Domaine pur ───
 
-export const PART_ORDER_STATUS_LABELS: Record<PartOrderStatus, string> = {
+const PART_ORDER_STATUS_LABELS: Record<PartOrderStatus, string> = {
   ordering: "Commande en cours",
   awaiting_delivery: "Attente de livraison",
   delivered: "Livré",
@@ -42,7 +41,7 @@ export function canAdvancePartOrder(from: PartOrderStatus, to: PartOrderStatus):
   return PART_ORDER_NEXT[from].includes(to);
 }
 
-export const PART_MOVEMENT_LABELS: Record<PartMovementKind, string> = {
+const PART_MOVEMENT_LABELS: Record<PartMovementKind, string> = {
   reception: "Réception",
   adjustment: "Correction d'inventaire",
   kit_mounted: "Kit monté",
@@ -76,7 +75,7 @@ export const movementInput = z.discriminatedUnion("kind", [
   }),
 ]);
 
-export type MovementInput = z.output<typeof movementInput>;
+type MovementInput = z.output<typeof movementInput>;
 
 /** Quantité signée du journal : entrée > 0, sortie < 0. */
 export function signedQty(input: Pick<MovementInput, "kind" | "quantity">): number {

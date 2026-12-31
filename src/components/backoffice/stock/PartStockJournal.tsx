@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { useId, useMemo, useState } from "react";
 import type { listMovements } from "@/server/part-stock";
 import { formatShortDateTime } from "@/lib/dates";
-import { api, toFailure, type ApiFailure } from "../api";
+import { api, toFailure, type ApiFailure } from "@/lib/api-client";
 import { DataGrid } from "../DataGrid";
 import { ErrorAlert, Field, Notice } from "../ui";
 
@@ -115,7 +115,7 @@ export function PartStockJournal({
         <h2 id={`${id}-title`} style={{ marginBottom: 4 }}>
           Mouvement de stock
         </h2>
-        <p className="bo-hint" style={{ marginBottom: 16 }}>
+        <p className="bo-hint mb-16">
           Réassort hors commande de lot, ou correction après inventaire. Les réceptions de commandes de lot et les kits
           montés se saisissent depuis la fiche du lot.
         </p>

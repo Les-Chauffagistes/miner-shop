@@ -8,7 +8,12 @@ log() { printf '[entrypoint] %s\n' "$*"; }
 
 # Secrets Swarm : VAR_FILE=/run/secrets/<nom> alimente VAR avec le contenu du fichier (fin de ligne
 # retirée). Refus si VAR et VAR_FILE sont tous deux définis, pour ne pas choisir en silence.
-for name in DATABASE_URL JWT_SECRET PAYMENT_WEBHOOK_SECRET PAYMENT_SERVICE_TOKEN; do
+# Jeton des suppressions de compte : secret Swarm monté sous son nom par défaut.
+if [ -z "${DELETION_TOKEN:-}" ] && [ -z "${DELETION_TOKEN_FILE:-}" ] && [ -r /run/secrets/deletion_token ]; then
+  DELETION_TOKEN_FILE=/run/secrets/deletion_token
+  export DELETION_TOKEN_FILE
+fi
+for name in DATABASE_URL JWT_SECRET PAYMENT_WEBHOOK_SECRET PAYMENT_SERVICE_TOKEN DELETION_TOKEN; do
   file=$(printenv "${name}_FILE" || true)
   [ -n "$file" ] || continue
   if [ -n "$(printenv "$name" || true)" ]; then

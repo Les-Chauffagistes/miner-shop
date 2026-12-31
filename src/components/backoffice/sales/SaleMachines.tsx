@@ -5,7 +5,7 @@ import type { getPublicBatch } from "@/server/shop";
 import { formatCents } from "@/lib/decimal";
 import { plural } from "@/lib/plural";
 import { OptionMenus } from "@/components/shop/OptionMenus";
-import { api, toFailure, type ApiFailure } from "../api";
+import { api, toFailure, type ApiFailure } from "@/lib/api-client";
 import { machineName, type Machine } from "../machines/types";
 import { ErrorAlert, Field } from "../ui";
 import type { Selection } from "./sale-request";
@@ -14,7 +14,7 @@ import type { Selection } from "./sale-request";
 export type SaleBatch = Awaited<ReturnType<typeof getPublicBatch>>;
 
 /** Libellé d'un lot dans la liste : nom, statut, disponibles, prix de la machine nue. */
-export const batchLabel = (b: SaleBatch) =>
+const batchLabel = (b: SaleBatch) =>
   `${b.name} · ${b.statusLabel} · ${plural(b.availableQuantity, "disponible", "disponibles")} · ${formatCents(b.resaleUnitPrice)}`;
 
 /**

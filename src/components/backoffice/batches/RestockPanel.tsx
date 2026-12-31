@@ -7,7 +7,7 @@ import type { BatchDetail } from "@/server/batches";
 import { eurosToCents, formatCents } from "@/lib/decimal";
 import { formatDateTime } from "@/lib/dates";
 import { machines as machinesLabel } from "@/lib/plural";
-import { api, ApiFailure, toFailure } from "../api";
+import { api, ApiFailure, toFailure } from "@/lib/api-client";
 import { ErrorAlert, Field, issueAt, MoneyInput, Notice } from "../ui";
 
 /** Borne de l'API (docs/api.md, réassort) : prix total de 0 à 100 000 000,00 €. */
@@ -96,7 +96,7 @@ export function RestockPanel({ batchId, restocks }: Readonly<{ batchId: string; 
       </form>
 
       {restocks.length > 0 && (
-        <div className="bo-table-scroll" style={{ marginTop: 20 }}>
+        <div className="bo-table-scroll mt-20">
           <table className="bo-table">
             <caption className="bo-visually-hidden">Réassorts du lot, du plus récent au plus ancien</caption>
             <thead>

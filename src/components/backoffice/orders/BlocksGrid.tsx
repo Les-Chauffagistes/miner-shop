@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import type { listOrderBlocks } from "@/server/backoffice-orders";
 import { formatShortDateTime } from "@/lib/dates";
-import { api, toFailure, type ApiFailure } from "../api";
+import { api, toFailure, type ApiFailure } from "@/lib/api-client";
 import { ConfirmDialog } from "../ConfirmDialog";
 import { DataGrid } from "../DataGrid";
 import { ErrorAlert, Field, Notice } from "../ui";
@@ -35,7 +35,7 @@ export function BlocksGrid({ items }: Readonly<{ items: Block[] }>) {
         cellStyle: { lineHeight: "1.35", paddingTop: "8px", paddingBottom: "8px" },
         valueGetter: (p) => `${customerTitle(p.data?.user.authUserId ?? "")} ${p.data?.contactEmail ?? p.data?.profileEmail ?? ""}`,
         cellRenderer: (p: ICellRendererParams<Block>) => (
-          <span style={{ display: "grid", gap: 2, lineHeight: 1.35 }}>
+          <span className="grid-tight">
             <span>{customerTitle(p.data!.user.authUserId)}</span>
             <ContactEmails contactEmail={p.data!.contactEmail} profileEmail={p.data!.profileEmail} compact />
           </span>

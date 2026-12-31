@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
 import { batchStatusLabel, nextAction } from "@/server/batch-status";
 import type { BatchDetail } from "@/server/batches";
-import { api, toFailure, type ApiFailure } from "../api";
+import { api, toFailure, type ApiFailure } from "@/lib/api-client";
 import { ConfirmDialog } from "../ConfirmDialog";
 import { ErrorAlert, Notice } from "../ui";
 import { UnsavedWarning } from "./UnsavedChanges";
@@ -49,7 +49,7 @@ function ExitBlockers({ failure, batchId }: Readonly<{ failure: ApiFailure; batc
   const lines = title.lines ? list("lines") : [];
   return (
     <div data-testid="exit-blockers">
-      <p style={{ marginTop: 6 }}>{title.machines ?? title.lines}</p>
+      <p className="mt-6">{title.machines ?? title.lines}</p>
       <ul>
         {machines.map((m) => (
           <li key={m.machineId}>
@@ -156,7 +156,7 @@ export function TransitionPanel({ batch }: Readonly<{ batch: Pick<BatchDetail, "
         Prochaine action
       </p>
       {stale && (
-        <div className="bo-alert bo-alert-warning" role="alert" style={{ marginBottom: 14 }}>
+        <div className="bo-alert bo-alert-warning mb-14" role="alert">
           {stale.message}
           <div>
             <button type="button" className="bo-btn bo-btn-secondary bo-btn-sm" onClick={reload}>
@@ -167,7 +167,7 @@ export function TransitionPanel({ batch }: Readonly<{ batch: Pick<BatchDetail, "
       )}
       <Notice message={notice} />
       {warnings.length > 0 && (
-        <div className="bo-alert bo-alert-warning" role="alert" style={{ marginBottom: 14 }}>
+        <div className="bo-alert bo-alert-warning mb-14" role="alert">
           <ul>
             {warnings.map((w) => (
               <li key={w}>{w}</li>

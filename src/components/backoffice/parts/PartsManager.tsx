@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { listParts } from "@/server/catalog";
 import type { PartPressure } from "@/server/part-stock";
-import { api, toFailure, type ApiFailure } from "../api";
+import { api, toFailure, type ApiFailure } from "@/lib/api-client";
 import { ConfirmDialog } from "../ConfirmDialog";
 import { DataGrid } from "../DataGrid";
 import { PressureBadge } from "../stock/pressure";
@@ -210,7 +210,7 @@ export function PartsManager({ parts }: Readonly<{ parts: Part[] }>) {
   return (
     <div className="bo-stack">
       <section className="bo-card" aria-labelledby="new-part">
-        <h2 id="new-part" style={{ marginBottom: 16 }}>
+        <h2 id="new-part" className="mb-16">
           Nouveau produit
         </h2>
         <form className="bo-form" onSubmit={create} noValidate>
@@ -259,9 +259,9 @@ export function PartsManager({ parts }: Readonly<{ parts: Part[] }>) {
             <p>Nom et référence : double-cliquez ou appuyez sur Entrée sur la cellule pour la modifier.</p>
           </div>
           {gridFailure && (
-            <div style={{ marginBottom: 12 }}>
+            <div className="mb-12">
               <ErrorAlert failure={gridFailure.failure}>
-                <p style={{ marginTop: 4 }}>{gridFailure.context}</p>
+                <p className="mt-4">{gridFailure.context}</p>
               </ErrorAlert>
             </div>
           )}

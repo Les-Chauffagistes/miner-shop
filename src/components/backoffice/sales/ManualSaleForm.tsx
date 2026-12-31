@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type SubmitEvent } from "react";
 import { formatCents } from "@/lib/decimal";
 import { addressPayload } from "@/components/shop/AddressFields";
-import { api, detailOf, toFailure, type ApiFailure } from "../api";
+import { api, detailOf, toFailure, type ApiFailure } from "@/lib/api-client";
 import { ErrorAlert, Field, issueAt } from "../ui";
 import { CustomerSection, defaultAddresses, useCustomerSearch, type SaleAddresses } from "./CustomerSection";
 import { SaleMachines, type SaleBatch } from "./SaleMachines";
@@ -227,14 +227,14 @@ export function ManualSaleForm({
         <div ref={alertRef} tabIndex={-1} className="shop-alert-focus">
           <ErrorAlert failure={failure}>
             {blocked && (
-              <div className="bo-actions" style={{ marginTop: 8 }}>
+              <div className="bo-actions mt-8">
                 <button type="button" className="bo-btn bo-btn-primary bo-btn-sm" disabled={pending} onClick={releaseAndRetry}>
                   {pending ? "En cours…" : "Lever le blocage et valider la vente"}
                 </button>
               </div>
             )}
             {pendingOrderId && (
-              <p style={{ marginTop: 6 }}>
+              <p className="mt-6">
                 <Link href={`/backoffice/factures/${pendingOrderId}`}>Ouvrir la facture en attente</Link>
               </p>
             )}

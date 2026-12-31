@@ -8,14 +8,14 @@ import { formatCents } from "@/lib/decimal";
 import { formatDateTime } from "@/lib/dates";
 import { machines } from "@/lib/plural";
 import { OrderStatusBadge } from "@/components/backoffice/OrderStatusBadge";
-import { formatSats } from "@/components/money";
+import { formatSats } from "@/lib/money";
 import { AddressBlock } from "@/components/shop/AddressBlock";
 import { CancelOrder, RefundAddressEditor, RefundDeposit, Renounce } from "@/components/shop/OrderActions";
 import { OrderLines, PaymentList, RefundList } from "@/components/shop/OrderParts";
 import { ShipmentInfo } from "@/components/shop/ShipmentInfo";
 import { PaymentInstructions, PaymentProgress, RefreshStatus } from "@/components/shop/PaymentPanel";
 import { loadOr404 } from "../../../_lib/load";
-import { loginUrl, pagePath } from "../../../_lib/login";
+import { loginUrl, pagePath } from "../../../_lib/login-url";
 
 export const metadata: Metadata = { title: "Ma commande" };
 
@@ -230,7 +230,7 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/me
                   : "Aucun paiement n'a été reçu dans les 30 minutes : les machines ont été libérées. N'envoyez rien à l'adresse de cette facture."}
               </p>
               {order.batch.acceptsOrders && (
-                <div className="bo-actions" style={{ marginTop: 12 }}>
+                <div className="bo-actions mt-12">
                   <Link className="bo-btn bo-btn-primary" href={`/lots/${order.batch.id}/commander`}>
                     Commander à nouveau
                   </Link>

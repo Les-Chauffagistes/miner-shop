@@ -1,6 +1,6 @@
 import type { addressPayload } from "@/components/shop/AddressFields";
 import { chosenValues, type OfferedMenu } from "@/components/shop/OptionMenus";
-import { sumCents } from "@/components/shop/format";
+import { sumCents } from "@/lib/money";
 
 /**
  * Corps de `POST /api/backoffice/manual-sales` à partir de la saisie de l'écran « Vente manuelle » (docs/api.md). Aucune
@@ -38,7 +38,7 @@ export function indicativeTotal(basePrice: string, options: OfferedMenu[], selec
 }
 
 /** Adresse de la vente : `{ addressId }` d'une adresse du client, ou les champs saisis (enregistrés sur le client). */
-export type SaleAddress = ReturnType<typeof addressPayload>;
+type SaleAddress = ReturnType<typeof addressPayload>;
 
 export function saleBody(input: {
   userId: string;

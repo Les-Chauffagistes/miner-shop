@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
 import type { getBatchPartNeeds } from "@/server/part-stock";
 import { formatDate } from "@/lib/dates";
-import { api, ApiFailure, toFailure } from "../api";
+import { api, ApiFailure, toFailure } from "@/lib/api-client";
 import { ConfirmDialog } from "../ConfirmDialog";
 import { ErrorAlert, Field, Notice } from "../ui";
 import { isShort, PressureBadge, shortfallSentence } from "./pressure";
@@ -260,7 +260,7 @@ export function BatchPartsPanel({
       <Notice message={notice} />
 
       {finished ? (
-        <p className="bo-hint" style={{ marginTop: 12 }}>
+        <p className="bo-hint mt-12">
           Lot terminé : plus de commande de produit possible.
         </p>
       ) : (
@@ -307,7 +307,7 @@ function NewPartOrder({
 
   if (choices.length === 0) {
     return (
-      <p className="bo-hint" style={{ marginTop: 12 }}>
+      <p className="bo-hint mt-12">
         {parts.length === 0 ? (
           <>
             Aucun produit d&apos;option au catalogue. <Link href="/backoffice/pieces">Ajouter un produit</Link>
